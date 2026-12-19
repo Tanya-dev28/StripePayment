@@ -47,3 +47,19 @@ docker compose exec web python manage.py createsuperuser
 | `GET /order/<order_id>/` | Создание Checkout Session для заказа и возврат `session_id` |
 | `GET /success/` и `GET /cancel/` | Страницы возврата из Checkout |
 | `/admin/` | Управление товарами и заказами |
+
+
+## Сценарий оплаты
+
+```mermaid
+sequenceDiagram
+    participant B as Браузер
+    participant D as Django
+    participant S as Stripe
+    B->>D: Запрос на оплату товара или заказа
+    D->>S: Создание Stripe Checkout Session
+    S-->>D: Идентификатор сессии
+    D-->>B: Идентификатор сессии
+    B->>S: Переход на страницу Stripe Checkout
+    S-->>B: Возврат на /success/ или /cancel/
+```
