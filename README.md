@@ -1,58 +1,49 @@
-# Stripe Payment Integration
+# Stripe Checkout на Django
 
-Django проект с интеграцией Stripe для оплаты товаров и заказов.
+Тестовый проект интеграции Stripe Checkout. Django создаёт сессию оплаты для отдельного товара или заказа с несколькими позициями. Товары и заказы можно создать через Django Admin.
 
-## Быстрый старт
+## Локальный запуск
 
-### Локальный запуск
+Нужны Python 3.12 или новее, PostgreSQL и ключи тестового режима Stripe.
 
 ```bash
-1. Клонировать репозиторий
-git clone <your-repo-url>
-cd Stripe_backend_tz
-
-2. Создать виртуальное окружение
-python -m venv venv
-venv\Scripts\activate 
-
-3. Установить зависимости
-pip install -r requirements.txt
-
-4. Создать .env файл (заполнить своими ключами)
+git clone https://github.com/Tanya-dev28/StripePayment.git
+cd StripePayment
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 cp .env.example .env
+```
 
-5. Применить миграции
+В PowerShell используйте `Copy-Item .env.example .env` и запускайте команды Python через `./.venv/Scripts/python.exe`.
+
+В `.env` задайте `STRIPE_SECRET_KEY` для тестового секретного ключа Stripe, `PUBLISHABLE_KEY` для тестового публикуемого ключа и `SECRET_KEY_DJANGO` для Django. Укажите параметры своей базы PostgreSQL через `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST` и `DB_PORT`.
+
+```bash
 python manage.py migrate
-
-6. Создать суперпользователя
 python manage.py createsuperuser
-
-7. Запустить сервер
 python manage.py runserver
 ```
 
-## Docker запуск
+Откройте `http://127.0.0.1:8000/admin/`, добавьте товар и перейдите на `/item/<id>/`. Для тестовой оплаты используйте карту `4242 4242 4242 4242`, будущую дату окончания и любой трёхзначный CVC.
+
+## Запуск через Docker Compose
+
+Заполните `.env` тестовыми ключами. В репозитории файл сборки назван `dockerfile`. На файловых системах с учётом регистра создайте локальную копию `Dockerfile` перед запуском.
+
+```bash
+cp dockerfile Dockerfile
+docker compose up -d --build
+docker compose exec web python manage.py migrate
+docker compose exec web python manage.py createsuperuser
 ```
-docker-compose up --build
 
-docker-compose exec web python manage.py migrate
+## Маршруты
 
-docker-compose exec web python manage.py createsuperuser
-```
-
-
-## API
-
-| URL | Описание |
-|-----|----------|
-| `/item/{id}/` | Страница товара с кнопкой Buy |
-| `/buy/{id}/` | Получить Stripe Session ID |
-| `/order/{id}/` | Оплата заказа (несколько товаров) |
-| `/admin/` | Панель администратора |
-
-
-## Тестовая карта Stripe
-
-- **Номер**: `4242 4242 4242 4242`
-- **Срок**: любая будущая дата
-- **CVC**: любой
+| Метод и путь | Назначение |
+| --- | --- |
+| `GET /item/<id>/` | Страница товара с кнопкой оплаты |
+| `GET /buy/<id>/` | Создание Checkout Session для товара и возврат `session_id` |
+| `GET /order/<order_id>/` | Создание Checkout Session для заказа и возврат `session_id` |
+| `GET /success/` и `GET /cancel/` | Страницы возврата из Checkout |
+| `/admin/` | Управление товарами и заказами |
